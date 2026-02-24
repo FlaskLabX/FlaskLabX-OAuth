@@ -1,0 +1,47 @@
+{% extends "web/base.html" %}
+
+{% block title %}OAuth 登录成功{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>✅ OAuth 登录成功！</h2>
+    <p>您已成功通过 OAuth 登录。</p>
+    
+    <div style="margin-top: 30px;">
+        <a href="{{ url_for('web.demo_dashboard') }}" class="btn">查看用户面板</a>
+        <a href="{{ url_for('web.index') }}" class="btn btn-secondary" style="margin-left: 10px;">返回首页</a>
+    </div>
+</div>
+
+<div class="card">
+    <h3>登录信息</h3>
+    <div id="user-info">
+        <div class="loading">
+            <div class="spinner"></div>
+            <p>加载中...</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function loadUserInfo() {
+    const result = await apiCall('/api/auth/me');
+    const div = document.getElementById('user-info');
+    
+    if (result.success) {
+        const user = result.data.user;
+        div.innerHTML = `
+            <p><strong>邮箱:</strong> ${user.email}</p>
+            <p><strong>用户名:</strong> ${user.username || '未设置'}</p>
+            <p><strong>OAuth 连接数:</strong> ${user.oauth_connections ? user.oauth_connections.length : 0}</p>
+        `;
+    } else {
+        div.innerHTML = `<p class="alert alert-error">无法加载用户信息</p>`;
+    }
+}
+
+loadUserInfo();
+</script>
+{% endblock %}

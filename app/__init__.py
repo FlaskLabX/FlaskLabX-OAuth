@@ -1,144 +1,213 @@
+"""
+应用工厂
+========
+
+创建和配置 Flask 应用实例。
+
+采用应用工厂模式，支持：
+- 多环境配置
+- 扩展初始化
+- 蓝图注册
+- 错误处理
+- CLI 命令
+"""
+
 import os
 import click
-
-from flask import Flask, render_template
-from flask_login import current_user
-from flask_wtf.csrf import CSRFError
-
-from app.blueprints import main_bp, auth_bp, user_bp, oauth_bp
-from app.models import Message, Role, User
-from app.models.oauth_provider_config import OAuthProviderConfig
-from app.extensions import db, login_manager, moment, whooshee, oauth, csrf, migrate
-from app.config import config  # 导入存储配置的字典
+from flask import Flask
+from app.extensions import db, migrate
+from app.config import config
+from app.utils import (
+    error_response,
+    not_found_response,
+    server_error_response
+)
 
 
 def create_app(config_name=None):
     """
-    创建 Flask web 应用程序实例。
+    创建 Flask 应用实例
     
     Args:
-        config_name (str, optional): 应用程序配置名称。默认为 None，将从环境变量 'FLASK_ENV' 中获取，
-            如果未设置则使用 'development' 作为默认值。
+        config_name (str, optional): 配置名称（development/testing/production）
+            默认从环境变量 FLASK_ENV 获取，未设置则使用 development
     
     Returns:
-        Flask: 返回一个 Flask web 应用程序实例。
-    
-    Raises:
-        ValueError: 如果给定的 `config_name` 不在配置字典 `config` 的键中，则引发 ValueError 异常。
-    
+        Flask: Flask 应用实例
     """
     if config_name is None:
-        # 从环境变量中获取FLASK_ENV，并设置默认值，同时确保它是有效的配置名称
         config_name = os.getenv('FLASK_ENV', 'development')
-        if config_name not in config:
-            raise ValueError(f"Invalid config name: {config_name}. Must be one of {list(config.keys())}")
-
+    
+    if config_name not in config:
+        raise ValueError(
+            f'无效的配置名称: {config_name}. '
+            f'可用配置: {list(config.keys())}'
+        )
+    
     app = Flask('app')
-
-    # 导入配置，根据配置环境实例化对象
+    
+    # 加载配置
     app.config.from_object(config[config_name])
-
-    # 注册扩展
+    
+    # 注册组件
     register_extensions(app)
-    register_commands(app)
     register_blueprints(app)
-    register_errors(app)
+    register_error_handlers(app)
     register_shell_context(app)
-
-
-    app.jinja_env.trim_blocks = True
-    app.jinja_env.lstrip_blocks = True
-
+    register_commands(app)
+    
+    # 打印启动信息
+    with app.app_context():
+        print(f'\n{"="*50}')
+        print(f'Flask OAuth2 Framework')
+        print(f'{"="*50}')
+        print(f'环境: {config_name}')
+        print(f'数据库: {app.config["SQLALCHEMY_DATABASE_URI"]}')
+        print(f'{"="*50}\n')
+    
     return app
 
 
 def register_extensions(app):
+    """
+    注册 Flask 扩展
+    
+    Args:
+        app (Flask): Flask 应用实例
+    """
     db.init_app(app)
     migrate.init_app(app, db)
-    login_manager.init_app(app)
-    moment.init_app(app)
-    whooshee.init_app(app)
-    oauth.init_app(app)
-    csrf.init_app(app)
+
 
 def register_blueprints(app):
-    app.register_blueprint(main_bp)
-    app.register_blueprint(auth_bp, url_prefix='/auth')
-    app.register_blueprint(user_bp, url_prefix='/user')
-    app.register_blueprint(oauth_bp, url_prefix='/auth')
+    """
+    注册蓝图
+    
+    Args:
+        app (Flask): Flask 应用实例
+    """
+    from app.blueprints import api_bp
+    from app.web import web_bp
+    
+    app.register_blueprint(api_bp)
+    app.register_blueprint(web_bp)
 
-def register_shell_context(app):
-    @app.shell_context_processor
-    def make_shell_context():
-        return dict(db=db, User=User, Role=Role)
 
-def register_errors(app):
+def register_error_handlers(app):
+    """
+    注册错误处理器
+    
+    Args:
+        app (Flask): Flask 应用实例
+    """
+    
     @app.errorhandler(400)
     def bad_request(e):
-        return render_template('error.html', description=e.description, code=e.code), 400
-
-    @app.errorhandler(403)
-    def forbidden(e):
-        return render_template('error.html', description=e.description, code=e.code), 403
-
+        return error_response('请求参数错误', code=400)
+    
     @app.errorhandler(404)
-    def page_not_found(e):
-        return render_template('error.html', description=e.description, code=e.code), 404
-
-    @app.errorhandler(413)
-    def request_entity_too_large(e):
-        return render_template('error.html', description=e.description, code=e.code), 413
-
+    def not_found(e):
+        return not_found_response('请求的资源不存在')
+    
+    @app.errorhandler(405)
+    def method_not_allowed(e):
+        return error_response('不支持的请求方法', code=405)
+    
     @app.errorhandler(500)
     def internal_server_error(e):
-        return render_template('error.html', description='Internal Server Error', code='500'), 500
+        return server_error_response('服务器内部错误')
+    
+    @app.errorhandler(Exception)
+    def handle_exception(e):
+        """捕获所有未处理的异常"""
+        app.logger.error(f'未处理的异常: {str(e)}', exc_info=True)
+        return server_error_response('服务器内部错误')
 
-    @app.errorhandler(CSRFError)
-    def handle_csrf_error(e):
-        return render_template('error.html', description=e.description, code=e.code), 400
 
+def register_shell_context(app):
+    """
+    注册 Flask Shell 上下文
+    
+    Args:
+        app (Flask): Flask 应用实例
+    """
+    @app.shell_context_processor
+    def make_shell_context():
+        from app.core.models import User, OAuthConnection
+        from app.core.auth import AuthManager
+        from app.oauth import OAuthManager
+        
+        return {
+            'db': db,
+            'User': User,
+            'OAuthConnection': OAuthConnection,
+            'AuthManager': AuthManager,
+            'OAuthManager': OAuthManager,
+        }
 
 
 def register_commands(app):
+    """
+    注册 CLI 命令
+    
+    Args:
+        app (Flask): Flask 应用实例
+    """
+    
     @app.cli.command()
-    @click.option('--drop', is_flag=True, help='Create after drop.')
+    @click.option('--drop', is_flag=True, help='删除现有表后重新创建')
     def initdb(drop):
-        """Initialize the database."""
+        """初始化数据库"""
         if drop:
-            click.confirm('This operation will delete the database, do you want to continue?', abort=True)
+            click.confirm(
+                '此操作将删除所有数据，是否继续？',
+                abort=True
+            )
             db.drop_all()
-            click.echo('Drop tables.')
+            click.echo('✓ 已删除所有表')
+        
         db.create_all()
-        click.echo('Initialized database.')
-
+        click.echo('✓ 数据库初始化完成')
+    
     @app.cli.command()
-    def init():
-        """Initialize Albumy."""
-        click.echo('Initializing the database...')
-        db.create_all()
-
-        click.echo('Initializing the roles and permissions...')
-        Role.init_role()
-
-        click.echo('Done.')
-
+    def routes():
+        """显示所有路由"""
+        from flask import url_for
+        
+        output = []
+        for rule in app.url_map.iter_rules():
+            methods = ','.join(sorted(rule.methods - {'HEAD', 'OPTIONS'}))
+            output.append({
+                'endpoint': rule.endpoint,
+                'methods': methods,
+                'path': rule.rule,
+            })
+        
+        # 按路径排序
+        output.sort(key=lambda x: x['path'])
+        
+        click.echo('\n可用路由：\n')
+        for route in output:
+            click.echo(
+                f"{route['methods']:10} {route['path']:50} -> {route['endpoint']}"
+            )
+        click.echo(f'\n共 {len(output)} 个路由\n')
+    
     @app.cli.command()
-    @click.option('--user', default=10, help='Quantity of users, default is 10.')
-    @click.option('--message', default=50, help='Quantity of messages, default is 50.')
-    def forge(user, message):
-        """Generate fake data."""
-
-        from app.utils import fake_admin, fake_user, fake_message
-
-        db.drop_all()
-        db.create_all()
-
-        click.echo('Initializing the roles and permissions...')
-        Role.init_role()
-        click.echo('Generating the administrator...')
-        fake_admin()
-        click.echo('Generating %d users...' % user)
-        fake_user(user)
-        click.echo('Generating %d messages...' % message)
-        fake_message(message)
-        click.echo('Done.')
+    def oauth_providers():
+        """显示已配置的 OAuth 提供商"""
+        from app.oauth import OAuthManager
+        
+        oauth_manager = OAuthManager()
+        providers = oauth_manager.get_available_providers()
+        
+        if providers:
+            click.echo('\n已配置的 OAuth 提供商：\n')
+            for provider in providers:
+                click.echo(f'  - {provider}')
+            click.echo(f'\n共 {len(providers)} 个提供商\n')
+        else:
+            click.echo('\n未配置任何 OAuth 提供商\n')
+            click.echo('请在 .env 文件中配置：')
+            click.echo('  OAUTH_GITHUB_CLIENT_ID=...')
+            click.echo('  OAUTH_GITHUB_CLIENT_SECRET=...\n')

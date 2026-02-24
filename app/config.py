@@ -1,5 +1,18 @@
+"""
+配置管理
+========
+
+管理应用的配置，支持多环境配置。
+
+环境：
+- development: 开发环境
+- testing: 测试环境
+- production: 生产环境
+"""
+
 import os
 import sys
+from datetime import timedelta
 
 basedir = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
 
@@ -11,74 +24,72 @@ else:
     prefix = 'sqlite:////'
 
 
-# 基础配置，使用继承的方式
-class BaseConfig(object):
-    SECRET_KEY = os.getenv('SECRET_KEY', 'secret string')
+class BaseConfig:
+    """
+    基础配置
     
-    DEBUG_TB_INTERCEPT_REDIRECTS = False
+    所有环境共享的配置项。
+    """
+    # Flask 核心配置
+    SECRET_KEY = os.getenv('SECRET_KEY', 'dev-secret-key-change-in-production')
     
-    # 是否追踪数据库修改，一般不开启, 会影响性能
+    # Session 配置
+    SESSION_COOKIE_NAME = 'oauth_session'
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = 'Lax'
+    PERMANENT_SESSION_LIFETIME = timedelta(days=7)
+    
+    # 数据库配置
+    SQLALCHEMY_DATABASE_URI = os.getenv(
+        'DATABASE_URL',
+        prefix + os.path.join(basedir, 'data.db')
+    )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_RECORD_QUERIES = True
-    SQLALCHEMY_DATABASE_URI = prefix + os.path.join(basedir, 'data.db')
-
-
-    # Google Oauth2.0
-    GOOGLE_CLIENT_ID = os.getenv('GOOGLE_CLIENT_ID', "<your-id-ending-with>.apps.googleusercontent.com")
-    GOOGLE_CLIENT_SECRET = os.getenv('GOOGLE_CLIENT_SECRET', "<your-secret>")
-    GOOGLE_REQUEST_TOKEN_URL = os.getenv('GOOGLE_REQUEST_TOKEN_URL', "https://accounts.google.com/o/oauth2/auth")
+    SQLALCHEMY_ECHO = False
     
-    # Github OAuth2.0
-    GITHUB_CLIENT_ID = os.getenv('GITHUB_CLIENT_ID', 'Ov23ctoHnbS9GqRiihyV')
-    GITHUB_CLIENT_SECRET = os.getenv('GITHUB_CLIENT_SECRET', '2fe428f0157b077522fbc03a5f933e24e34e27d4')
-    GITHUB_REQUEST_TOKEN_URL = os.getenv('GITHUB_REQUEST_TOKEN_URL', "https://github.com/login/oauth/authorize")
+    # JSON 配置
+    JSON_AS_ASCII = False  # 支持中文
+    JSON_SORT_KEYS = False
 
-    # Twitter OAuth1.0
-    TWITTER_CLIENT_ID = os.getenv('TWITTER_CLIENT_ID', 'TWITTER_CLIENT_ID')
-    TWITTER_CLIENT_SECRET = os.getenv('TWITTER_CLIENT_SECRET', 'TWITTER_CLIENT_SECRET')
-    TWITTER_REQUEST_TOKEN_URL = os.getenv('TWITTER_REQUEST_TOKEN_URL', "https://api.twitter.com/oauth/request_token")
-
-    OAUTH_CREDENTIALS={
-        'google': {
-            'id': GOOGLE_CLIENT_ID,
-            'secret': GOOGLE_CLIENT_SECRET
-        },
-        'github': {
-            'id': GITHUB_CLIENT_ID,
-            'secret': GITHUB_CLIENT_SECRET
-        },
-        'twitter': {
-            'id': TWITTER_CLIENT_ID,
-            'secret': TWITTER_CLIENT_SECRET
-        }
-    }
 
 class DevelopmentConfig(BaseConfig):
     """
-    开发环境
+    开发环境配置
     """
     DEBUG = True
-
-
-class ProductionConfig(BaseConfig):
-    """
-    生产环境
-    """
-    DEBUG = False
+    SQLALCHEMY_ECHO = False  # 打印 SQL 语句
 
 
 class TestingConfig(BaseConfig):
     """
-    测试环境
+    测试环境配置
     """
     TESTING = True
+    SQLALCHEMY_DATABASE_URI = 'sqlite:///:memory:'  # 使用内存数据库
     WTF_CSRF_ENABLED = False
-    # 在测试环境中，使用内存数据库
-    SQLALCHEMY_DATABASE_URI = 'sqlite:///:memory:'  # in-memory database
+
+
+class ProductionConfig(BaseConfig):
+    """
+    生产环境配置
+    """
+    DEBUG = False
     
-# 映射环境对象
+    # Session 安全配置
+    SESSION_COOKIE_SECURE = True  # 仅 HTTPS
+    SESSION_COOKIE_SAMESITE = 'Strict'
+    
+    def __init__(self):
+        # 生产环境必须设置 SECRET_KEY
+        if not os.getenv('SECRET_KEY'):
+            raise ValueError('生产环境必须设置 SECRET_KEY 环境变量')
+
+
+# 配置映射
 config = {
     'development': DevelopmentConfig,
     'testing': TestingConfig,
-    'production': ProductionConfig
+    'production': ProductionConfig,
+    'default': DevelopmentConfig
 }

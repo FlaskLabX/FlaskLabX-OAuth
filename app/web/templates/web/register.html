@@ -1,0 +1,130 @@
+{% extends "web/base.html" %}
+
+{% block title %}注册演示{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>📝 用户注册演示</h2>
+    <p>演示如何使用 <code>POST /api/auth/register</code> API 注册新用户。</p>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+    <div class="card">
+        <h3>注册表单</h3>
+        <form id="registerForm">
+            <div class="form-group">
+                <label for="email">邮箱 *</label>
+                <input type="email" id="email" name="email" required placeholder="user@example.com">
+            </div>
+            
+            <div class="form-group">
+                <label for="password">密码 *</label>
+                <input type="password" id="password" name="password" required placeholder="至少 6 位">
+            </div>
+            
+            <div class="form-group">
+                <label for="username">用户名（可选）</label>
+                <input type="text" id="username" name="username" placeholder="username">
+            </div>
+            
+            <button type="submit" class="btn">注册</button>
+        </form>
+        
+        <div class="loading">
+            <div class="spinner"></div>
+            <p>注册中...</p>
+        </div>
+        
+        <div id="result" style="margin-top: 20px;"></div>
+    </div>
+    
+    <div class="card">
+        <h3>API 调用示例</h3>
+        <p><strong>端点:</strong> <code>POST /api/auth/register</code></p>
+        
+        <p style="margin-top: 15px;"><strong>请求体:</strong></p>
+        <pre><code>{
+  "email": "user@example.com",
+  "password": "password123",
+  "username": "username"
+}</code></pre>
+        
+        <p style="margin-top: 15px;"><strong>成功响应:</strong></p>
+        <pre><code>{
+  "success": true,
+  "data": {
+    "user": {
+      "id": 1,
+      "email": "user@example.com",
+      "username": "username",
+      "created_at": "2024-01-01T00:00:00",
+      "is_active": true
+    }
+  },
+  "message": "注册成功",
+  "code": 201
+}</code></pre>
+        
+        <p style="margin-top: 15px;"><strong>JavaScript 代码:</strong></p>
+        <pre><code>const response = await fetch('/api/auth/register', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({
+    email: 'user@example.com',
+    password: 'password123',
+    username: 'username'
+  }),
+  credentials: 'include'
+});
+
+const data = await response.json();
+console.log(data);</code></pre>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('registerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    const username = document.getElementById('username').value;
+    
+    toggleLoading(true);
+    
+    const result = await apiCall('/api/auth/register', 'POST', {
+        email: email,
+        password: password,
+        username: username || undefined
+    });
+    
+    toggleLoading(false);
+    
+    const resultDiv = document.getElementById('result');
+    
+    if (result.success) {
+        resultDiv.innerHTML = `
+            <div class="alert alert-success">
+                <strong>注册成功！</strong><br>
+                用户 ID: ${result.data.user.id}<br>
+                邮箱: ${result.data.user.email}<br>
+                用户名: ${result.data.user.username || '未设置'}
+            </div>
+            <p>你已自动登录，可以前往 <a href="${'{{ url_for("web.demo_dashboard") }}'}">用户面板</a> 查看信息。</p>
+        `;
+        document.getElementById('registerForm').reset();
+    } else {
+        resultDiv.innerHTML = `
+            <div class="alert alert-error">
+                <strong>注册失败</strong><br>
+                ${result.message}
+            </div>
+        `;
+    }
+});
+</script>
+{% endblock %}

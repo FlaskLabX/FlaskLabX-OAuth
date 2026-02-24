@@ -1,4 +1,12 @@
-from .auth import auth_bp
-from .main import main_bp
-from .user import user_bp
-from .oauth import oauth_bp
+"""
+蓝图模块
+========
+
+包含所有的路由蓝图。
+
+当前只包含 API 蓝图，采用 RESTful 设计。
+"""
+
+from .api import api_bp
+
+__all__ = ['api_bp']

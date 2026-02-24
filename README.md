@@ -1,130 +1,346 @@
-# Flask App with OAuth
+# Flask OAuth2 Framework
 
-这是一个集成了 OAuth 2.0 (Google, GitHub) 认证的 Flask Web 应用程序。
+一个精简、高度解耦、易于扩展的 Flask OAuth2 认证框架。
 
-## 功能
+## 特性
 
-*   用户注册、登录、登出 (基于 Email/密码)
-*   通过 Google OAuth 2.0 登录
-*   通过 GitHub OAuth 2.0 登录
-*   用户个人资料管理 (假设)
-*   其他 Flask 扩展集成 (Bootstrap, SQLAlchemy, LoginManager, Moment, Mail, Whooshee, CSRF)
+- ✨ **最小化核心** - 只保留认证必需的功能
+- 🔌 **插件化架构** - OAuth 提供商作为独立插件，可动态加载
+- 📦 **清晰分层** - core（核心）、oauth（OAuth）、api（接口）完全解耦
+- 🎯 **标准化接口** - 统一的 API 响应格式和错误处理
+- 🚀 **易于扩展** - 添加新的 OAuth 提供商只需继承基类
+- 📝 **完整注释** - 每个模块都有详细的文档和注释
+- 🧪 **易于测试** - 模块化设计便于单元测试
 
-## 安装与设置
+## 支持的 OAuth 提供商
 
-1.  **克隆仓库**:
+- GitHub
+- Google
+- 易于添加更多...
 
-    ```bash
-    git clone <your-repository-url>
-    cd flask_app
-    ```
+## 快速开始
 
-2.  **创建虚拟环境** (推荐):
+### 1. 安装依赖
 
-    ```bash
-    python -m venv venv
-    # Windows
-    .\venv\Scripts\activate
-    # macOS/Linux
-    source venv/bin/activate
-    ```
+```bash
+pip install -r requirements.txt
+```
 
-3.  **安装依赖**:
+### 2. 配置环境变量
 
-    假设您有一个 `requirements.txt` 文件 (如果缺少，请根据 `app/extensions.py` 和导入生成):
+复制 `.env.example` 为 `.env` 并填写配置：
 
-    ```bash
-    pip install -r requirements.txt
-    ```
+```bash
+cp .env.example .env
+```
 
-4.  **配置环境变量**: 
+编辑 `.env` 文件：
 
-    创建 `.env` 文件 (或直接设置系统环境变量)，并填入必要的配置。
+```env
+FLASK_APP=wsgi.py
+FLASK_ENV=development
+SECRET_KEY=your-secret-key
 
-    ```dotenv
-    # Flask
-    FLASK_APP=wsgi.py # 假设入口文件是 wsgi.py
-    FLASK_ENV=development
-    SECRET_KEY='your-very-secret-key' # 必须设置一个强密钥
+# GitHub OAuth（可选）
+OAUTH_GITHUB_CLIENT_ID=your_github_client_id
+OAUTH_GITHUB_CLIENT_SECRET=your_github_client_secret
 
-    # 数据库 (如果使用 SQLite, 则无需配置 MySQL)
-    # USE_SQLITE=True # 取消注释以强制使用 SQLite
-    # MYSQL_HOST=127.0.0.1
-    # MYSQL_PORT=3306
-    # MYSQL_USER=root
-    # MYSQL_PASS=your_mysql_password
-    # MYSQL_DB=database_learn
+# Google OAuth（可选）
+OAUTH_GOOGLE_CLIENT_ID=your_google_client_id
+OAUTH_GOOGLE_CLIENT_SECRET=your_google_client_secret
+```
 
-    # 邮件配置 (可选, 如果需要邮件功能)
-    # MAIL_SERVER='smtp.example.com'
-    # MAIL_PORT=465
-    # MAIL_USERNAME='your-email@example.com'
-    # MAIL_PASSWORD='your-email-password'
+### 3. 初始化数据库
 
-    # Google OAuth 2.0
-    GOOGLE_CLIENT_ID='your-google-client-id.apps.googleusercontent.com'
-    GOOGLE_CLIENT_SECRET='your-google-client-secret'
+```bash
+flask initdb
+```
 
-    # GitHub OAuth 2.0
-    GITHUB_CLIENT_ID='your-github-client-id'
-    GITHUB_CLIENT_SECRET='your-github-client-secret'
-    ```
-
-    **重要**: 请确保从 Google Cloud Console 和 GitHub Developer Settings 获取您的 OAuth 客户端 ID 和密钥，并配置正确的授权重定向 URI (例如，对于 Google，可能是 `http://localhost:5000/auth/callback/google`；对于 GitHub，可能是 `http://localhost:5000/auth/callback/github`)。
-
-5.  **初始化数据库**:
-
-    ```bash
-    flask initdb
-    flask init # 初始化角色等
-    ```
-
-## 运行应用
+### 4. 运行应用
 
 ```bash
 flask run
 ```
 
-访问 `http://localhost:5000`。
+应用将在 `http://localhost:5000` 启动。
 
-## API 与认证流程
+## 项目结构
 
-### 标准认证 (Email/密码)
+```
+flask-oauth2-framework/
+├── app/
+│   ├── __init__.py              # 应用工厂
+│   ├── config.py                # 配置管理
+│   ├── extensions.py            # 扩展初始化
+│   │
+│   ├── core/                    # 核心模块
+│   │   ├── __init__.py
+│   │   ├── auth.py              # 认证管理器
+│   │   └── models.py            # 核心数据模型
+│   │
+│   ├── oauth/                   # OAuth 模块
+│   │   ├── __init__.py
+│   │   ├── manager.py           # OAuth 管理器
+│   │   └── providers/           # OAuth 提供商插件
+│   │       ├── __init__.py
+│   │       ├── base_provider.py # 提供商基类
+│   │       ├── github.py        # GitHub 提供商
+│   │       └── google.py        # Google 提供商
+│   │
+│   ├── api/                     # API 路由
+│   │   ├── __init__.py
+│   │   ├── auth.py              # 认证 API
+│   │   └── oauth.py             # OAuth API
+│   │
+│   └── utils/                   # 工具函数
+│       ├── __init__.py
+│       ├── decorators.py        # 装饰器
+│       └── responses.py         # 统一响应格式
+│
+├── docs/                        # 文档
+│   └── API.md                   # API 文档
+│
+├── .env.example                 # 环境变量模板
+├── requirements.txt             # 依赖
+├── wsgi.py                      # WSGI 入口
+└── README.md                    # 项目说明
+```
 
-*   `GET /auth/login`: 显示登录页面。
-*   `POST /auth/login`: 处理登录表单提交。
-*   `GET /auth/register`: 显示注册页面。
-*   `POST /auth/register`: 处理注册表单提交。
-*   `GET /auth/logout`: 登出用户。
+## API 端点
 
-### OAuth 2.0 认证
+### 认证 API
 
-OAuth 流程允许用户使用第三方服务（如 Google 或 GitHub）登录您的应用。
+- `POST /api/auth/register` - 注册
+- `POST /api/auth/login` - 登录
+- `POST /api/auth/logout` - 登出
+- `GET /api/auth/me` - 获取当前用户信息
+- `PUT /api/auth/password` - 修改密码
 
-1.  **发起登录**: 用户点击您网站上的 "Login with Google" 或 "Login with GitHub" 按钮。这些按钮应链接到以下端点：
-    *   `GET /auth/login/google`: 重定向用户到 Google 进行授权。
-    *   `GET /auth/login/github`: 重定向用户到 GitHub 进行授权。
+### OAuth API
 
-2.  **用户授权**: 用户在第三方服务提供商的网站上授权您的应用访问其基本信息（如邮箱、用户名）。
+- `GET /api/oauth/providers` - 获取可用的 OAuth 提供商
+- `GET /api/oauth/<provider>/login` - 发起 OAuth 登录
+- `GET /api/oauth/<provider>/callback` - OAuth 回调
+- `POST /api/oauth/<provider>/connect` - 连接 OAuth 账户
+- `DELETE /api/oauth/<provider>/disconnect` - 断开 OAuth 连接
+- `GET /api/oauth/connections` - 获取已连接的 OAuth 账户
 
-3.  **回调处理**: 授权成功后，第三方服务会将用户重定向回您的应用，并附带一个授权码。重定向的目标 URL 是您在服务提供商处配置的回调 URL，对应的 Flask 端点是：
-    *   `GET /auth/callback/google`: 处理来自 Google 的回调。应用会使用授权码换取访问令牌 (access token)，然后使用令牌获取用户信息。
-    *   `GET /auth/callback/github`: 处理来自 GitHub 的回调。逻辑同上。
+详细的 API 文档请查看 [docs/API.md](docs/API.md)
 
-4.  **用户关联与登录**: 回调处理端点会：
-    *   检查获取到的用户邮箱是否已在您的数据库中存在。
-    *   如果存在，则将该用户登录 (使用 `flask_login.login_user`)。
-    *   如果不存在，则使用获取到的信息（邮箱、用户名等）在您的数据库中创建一个新用户，然后将该新用户登录。
-    *   用户最终会被重定向到应用的主页或其他适当页面。
+## 使用示例
 
-## 命令行工具
+### 传统登录
 
-*   `flask initdb [--drop]`: 初始化数据库。`--drop` 选项会在创建前删除现有表。
-*   `flask init`: 初始化数据库和角色。
-*   `flask forge [--user <n>] [--message <n>]`: 生成虚拟数据用于测试（会先清空数据库）。
+```python
+import requests
 
-## 注意事项
+session = requests.Session()
 
-*   请务必妥善保管您的 `SECRET_KEY` 和 OAuth 密钥。
-*   确保您的 `User` 模型 (`app/Model/User.py`) 包含处理 OAuth 登录所需的字段（至少 `email`，可能还有 `nickname`, `website`, `github`, `bio` 等）。
-*   在生产环境中，`FLASK_ENV` 应设置为 `production`，并禁用 DEBUG 模式。
+# 注册
+response = session.post('http://localhost:5000/api/auth/register', json={
+    'email': 'user@example.com',
+    'password': 'password123',
+    'username': 'username'
+})
+
+# 登录
+response = session.post('http://localhost:5000/api/auth/login', json={
+    'email': 'user@example.com',
+    'password': 'password123'
+})
+
+# 获取当前用户
+response = session.get('http://localhost:5000/api/auth/me')
+print(response.json())
+```
+
+### OAuth 登录
+
+在浏览器中访问：
+
+```
+http://localhost:5000/api/oauth/github/login
+```
+
+或使用 JavaScript：
+
+```javascript
+function loginWithGitHub() {
+    window.location.href = '/api/oauth/github/login?redirect_to=/dashboard';
+}
+```
+
+## 配置 OAuth 提供商
+
+### GitHub
+
+1. 访问 [GitHub Developer Settings](https://github.com/settings/developers)
+2. 创建新的 OAuth App
+3. 设置回调 URL: `http://localhost:5000/api/oauth/github/callback`
+4. 复制 Client ID 和 Client Secret 到 `.env` 文件
+
+### Google
+
+1. 访问 [Google Cloud Console](https://console.cloud.google.com/apis/credentials)
+2. 创建 OAuth 2.0 客户端 ID
+3. 设置授权重定向 URI: `http://localhost:5000/api/oauth/google/callback`
+4. 复制 Client ID 和 Client Secret 到 `.env` 文件
+
+## 添加新的 OAuth 提供商
+
+1. 在 `app/oauth/providers/` 创建新文件，例如 `twitter.py`
+
+2. 继承 `BaseOAuthProvider` 并实现必需的方法：
+
+```python
+from .base_provider import BaseOAuthProvider
+
+class TwitterProvider(BaseOAuthProvider):
+    @property
+    def name(self) -> str:
+        return 'twitter'
+    
+    @property
+    def authorize_url(self) -> str:
+        return 'https://twitter.com/i/oauth2/authorize'
+    
+    # 实现其他必需的方法...
+```
+
+3. 在 `app/oauth/providers/__init__.py` 中注册：
+
+```python
+from .twitter import TwitterProvider
+
+AVAILABLE_PROVIDERS = {
+    'github': GitHubProvider,
+    'google': GoogleProvider,
+    'twitter': TwitterProvider,  # 添加新提供商
+}
+```
+
+4. 在 `.env` 中添加配置：
+
+```env
+OAUTH_TWITTER_CLIENT_ID=your_client_id
+OAUTH_TWITTER_CLIENT_SECRET=your_client_secret
+```
+
+框架会自动发现并加载新的提供商！
+
+## CLI 命令
+
+```bash
+# 初始化数据库
+flask initdb
+
+# 删除并重新创建数据库
+flask initdb --drop
+
+# 查看所有路由
+flask routes
+
+# 查看已配置的 OAuth 提供商
+flask oauth-providers
+
+# 进入 Flask Shell
+flask shell
+```
+
+## 数据模型
+
+### User 模型
+
+```python
+class User(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    email = db.Column(db.String(120), unique=True, nullable=False)
+    username = db.Column(db.String(80), unique=True, nullable=True)
+    password_hash = db.Column(db.String(128), nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    is_active = db.Column(db.Boolean, default=True)
+    last_login = db.Column(db.DateTime)
+```
+
+### OAuthConnection 模型
+
+```python
+class OAuthConnection(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'))
+    provider = db.Column(db.String(20))
+    provider_user_id = db.Column(db.String(128))
+    access_token = db.Column(db.String(512))
+    refresh_token = db.Column(db.String(512))
+    token_expires_at = db.Column(db.DateTime)
+```
+
+## 开发指南
+
+### 运行测试
+
+```bash
+# TODO: 添加测试
+pytest
+```
+
+### 代码风格
+
+项目遵循 PEP 8 代码风格。
+
+### 贡献指南
+
+欢迎提交 Issue 和 Pull Request！
+
+## 部署
+
+### 生产环境配置
+
+1. 设置环境变量：
+
+```env
+FLASK_ENV=production
+SECRET_KEY=your-very-strong-secret-key
+DATABASE_URL=postgresql://user:password@localhost/dbname
+```
+
+2. 使用 Gunicorn 运行：
+
+```bash
+pip install gunicorn
+gunicorn -w 4 -b 0.0.0.0:8000 wsgi:app
+```
+
+3. 配置 Nginx 反向代理
+
+4. 使用 HTTPS（生产环境必需）
+
+## 安全建议
+
+- ✅ 使用强密钥（SECRET_KEY）
+- ✅ 生产环境使用 HTTPS
+- ✅ 定期更新依赖
+- ✅ 不要将 `.env` 文件提交到版本控制
+- ✅ 使用环境变量管理敏感信息
+- ✅ 定期审查 OAuth 应用权限
+
+## 许可证
+
+MIT License
+
+## 作者
+
+H1S97X
+
+## 更新日志
+
+### v1.0.0 (2024-01-01)
+
+- 初始版本
+- 支持 GitHub 和 Google OAuth
+- 完整的认证 API
+- 插件化架构
+
+---
+
+**注意**: 这是一个框架项目，旨在提供一个清晰、可扩展的 OAuth2 认证基础。你可以在此基础上添加更多功能，如角色权限、邮件验证、双因素认证等。

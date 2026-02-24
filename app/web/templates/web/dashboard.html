@@ -1,0 +1,151 @@
+{% extends "web/base.html" %}
+
+{% block title %}用户面板{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>👤 用户面板</h2>
+    <p>查看当前登录用户的信息和 OAuth 连接。</p>
+</div>
+
+<div id="user-info"></div>
+
+<div id="oauth-connections"></div>
+
+<div class="card">
+    <h3>操作</h3>
+    <button onclick="logout()" class="btn btn-danger">登出</button>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function loadUserInfo() {
+    const result = await apiCall('/api/auth/me');
+    const div = document.getElementById('user-info');
+    
+    if (result.success) {
+        const user = result.data.user;
+        div.innerHTML = `
+            <div class="card">
+                <h3>用户信息</h3>
+                <table style="width: 100%;">
+                    <tr>
+                        <td style="padding: 10px; font-weight: bold;">用户 ID:</td>
+                        <td style="padding: 10px;">${user.id}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 10px; font-weight: bold;">邮箱:</td>
+                        <td style="padding: 10px;">${user.email}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 10px; font-weight: bold;">用户名:</td>
+                        <td style="padding: 10px;">${user.username || '未设置'}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 10px; font-weight: bold;">注册时间:</td>
+                        <td style="padding: 10px;">${new Date(user.created_at).toLocaleString('zh-CN')}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 10px; font-weight: bold;">最后登录:</td>
+                        <td style="padding: 10px;">${user.last_login ? new Date(user.last_login).toLocaleString('zh-CN') : '未记录'}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 10px; font-weight: bold;">账户状态:</td>
+                        <td style="padding: 10px;">${user.is_active ? '✅ 激活' : '❌ 未激活'}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 10px; font-weight: bold;">密码设置:</td>
+                        <td style="padding: 10px;">${user.has_password ? '✅ 已设置' : '❌ 未设置（仅 OAuth 登录）'}</td>
+                    </tr>
+                </table>
+            </div>
+        `;
+        
+        loadOAuthConnections(user.oauth_connections || []);
+    } else {
+        div.innerHTML = `
+            <div class="alert alert-error">
+                ${result.message}<br>
+                <a href="{{ url_for('web.demo_login') }}">请先登录</a>
+            </div>
+        `;
+    }
+}
+
+function loadOAuthConnections(connections) {
+    const div = document.getElementById('oauth-connections');
+    
+    if (connections.length === 0) {
+        div.innerHTML = `
+            <div class="card">
+                <h3>OAuth 连接</h3>
+                <p>您还没有连接任何 OAuth 账户。</p>
+                <a href="{{ url_for('web.demo_oauth') }}" class="btn">连接 OAuth 账户</a>
+            </div>
+        `;
+        return;
+    }
+    
+    const connectionsHtml = connections.map(conn => `
+        <tr>
+            <td style="padding: 10px; border: 1px solid #dee2e6;">${conn.provider}</td>
+            <td style="padding: 10px; border: 1px solid #dee2e6;">${conn.provider_user_id}</td>
+            <td style="padding: 10px; border: 1px solid #dee2e6;">${new Date(conn.created_at).toLocaleString('zh-CN')}</td>
+            <td style="padding: 10px; border: 1px solid #dee2e6;">${conn.is_token_expired ? '❌ 已过期' : '✅ 有效'}</td>
+            <td style="padding: 10px; border: 1px solid #dee2e6;">
+                <button onclick="disconnectOAuth('${conn.provider}')" class="btn btn-danger" style="padding: 5px 10px; font-size: 14px;">断开</button>
+            </td>
+        </tr>
+    `).join('');
+    
+    div.innerHTML = `
+        <div class="card">
+            <h3>OAuth 连接</h3>
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: #f8f9fa;">
+                        <th style="padding: 10px; text-align: left; border: 1px solid #dee2e6;">提供商</th>
+                        <th style="padding: 10px; text-align: left; border: 1px solid #dee2e6;">用户 ID</th>
+                        <th style="padding: 10px; text-align: left; border: 1px solid #dee2e6;">连接时间</th>
+                        <th style="padding: 10px; text-align: left; border: 1px solid #dee2e6;">状态</th>
+                        <th style="padding: 10px; text-align: left; border: 1px solid #dee2e6;">操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${connectionsHtml}
+                </tbody>
+            </table>
+        </div>
+    `;
+}
+
+async function disconnectOAuth(provider) {
+    if (!confirm(`确定要断开 ${provider} 连接吗？`)) {
+        return;
+    }
+    
+    const result = await apiCall(`/api/oauth/${provider}/disconnect`, 'DELETE');
+    
+    if (result.success) {
+        showMessage(result.message, 'success');
+        loadUserInfo();
+    } else {
+        showMessage(result.message, 'error');
+    }
+}
+
+async function logout() {
+    const result = await apiCall('/api/auth/logout', 'POST');
+    
+    if (result.success) {
+        showMessage('登出成功', 'success');
+        setTimeout(() => {
+            window.location.href = '{{ url_for("web.index") }}';
+        }, 1000);
+    }
+}
+
+loadUserInfo();
+</script>
+{% endblock %}
