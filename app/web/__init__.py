@@ -11,9 +11,17 @@ Web 演示模块
 """
 
 from flask import Blueprint
+import os
 
-# 创建 Web 蓝图
-web_bp = Blueprint('web', __name__)
+# 获取当前目录
+current_dir = os.path.dirname(os.path.abspath(__file__))
+
+# 创建 Web 蓝图，指定模板文件夹
+web_bp = Blueprint(
+    'web', 
+    __name__,
+    template_folder=os.path.join(current_dir, 'templates')
+)
 
 # 导入路由
 from . import routes
