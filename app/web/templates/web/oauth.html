@@ -3,60 +3,119 @@
 {% block title %}OAuth 登录演示{% endblock %}
 
 {% block content %}
-<div class="card">
-    <h2>🔐 OAuth 登录演示</h2>
-    <p>演示如何使用第三方 OAuth 提供商登录（GitHub、Google）。</p>
+<div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-8 mb-6">
+    <div class="flex items-center gap-3 mb-3">
+        <svg class="w-7 h-7 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"></path>
+        </svg>
+        <h2 class="text-3xl font-bold text-slate-900 dark:text-white">OAuth 登录演示</h2>
+    </div>
+    <p class="text-slate-600 dark:text-slate-400">演示如何使用第三方 OAuth 提供商登录（GitHub、Google）。</p>
 </div>
 
-<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
-    <div class="card">
-        <h3>OAuth 登录</h3>
-        <p>点击下方按钮使用第三方账户登录：</p>
+<div class="grid lg:grid-cols-2 gap-6">
+    <!-- OAuth Login -->
+    <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-8">
+        <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-6">OAuth 登录</h3>
+        <p class="text-slate-600 dark:text-slate-400 mb-6">点击下方按钮使用第三方账户登录：</p>
         
-        <div class="oauth-buttons">
-            <button class="oauth-btn oauth-btn-github" onclick="loginWithGitHub()">
-                <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor">
+        <div class="space-y-3">
+            <button onclick="loginWithGitHub()" class="w-full px-6 py-4 bg-slate-900 hover:bg-slate-800 dark:bg-slate-950 dark:hover:bg-slate-900 text-white font-medium rounded-lg transition-all cursor-pointer flex items-center justify-center gap-3 group">
+                <svg class="w-6 h-6" viewBox="0 0 16 16" fill="currentColor">
                     <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
                 </svg>
-                使用 GitHub 登录
+                <span>使用 GitHub 登录</span>
+                <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
             </button>
             
-            <button class="oauth-btn oauth-btn-google" onclick="loginWithGoogle()">
-                <svg width="20" height="20" viewBox="0 0 24 24">
-                    <path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                    <path fill="currentColor" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                    <path fill="currentColor" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-                    <path fill="currentColor" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+            <button onclick="loginWithGoogle()" class="w-full px-6 py-4 bg-white hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-medium rounded-lg transition-all cursor-pointer flex items-center justify-center gap-3 group">
+                <svg class="w-6 h-6" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
                 </svg>
-                使用 Google 登录
+                <span>使用 Google 登录</span>
+                <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
             </button>
         </div>
         
-        <div id="providers-info" style="margin-top: 30px;"></div>
+        <div id="providers-info" class="mt-6"></div>
     </div>
     
-    <div class="card">
-        <h3>OAuth 流程说明</h3>
-        <ol style="line-height: 2;">
-            <li>用户点击 OAuth 登录按钮</li>
-            <li>重定向到 <code>/api/oauth/{provider}/login</code></li>
-            <li>框架生成授权 URL 并重定向到提供商</li>
-            <li>用户在提供商网站授权</li>
-            <li>提供商回调 <code>/api/oauth/{provider}/callback</code></li>
-            <li>框架获取用户信息并创建/登录用户</li>
-            <li>重定向到指定页面</li>
-        </ol>
+    <!-- OAuth Flow Documentation -->
+    <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-8">
+        <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-6">OAuth 流程说明</h3>
         
-        <h4 style="margin-top: 20px;">API 端点</h4>
-        <pre><code>GET /api/oauth/providers
+        <div class="space-y-4">
+            <div class="flex gap-4">
+                <div class="flex-shrink-0 w-8 h-8 bg-primary-100 dark:bg-primary-900/30 rounded-full flex items-center justify-center text-primary-600 dark:text-primary-400 font-semibold">1</div>
+                <div>
+                    <p class="text-slate-700 dark:text-slate-300">用户点击 OAuth 登录按钮</p>
+                </div>
+            </div>
+            
+            <div class="flex gap-4">
+                <div class="flex-shrink-0 w-8 h-8 bg-primary-100 dark:bg-primary-900/30 rounded-full flex items-center justify-center text-primary-600 dark:text-primary-400 font-semibold">2</div>
+                <div>
+                    <p class="text-slate-700 dark:text-slate-300">重定向到 <code class="px-2 py-1 bg-slate-100 dark:bg-slate-700 rounded text-sm">/api/oauth/{provider}/login</code></p>
+                </div>
+            </div>
+            
+            <div class="flex gap-4">
+                <div class="flex-shrink-0 w-8 h-8 bg-primary-100 dark:bg-primary-900/30 rounded-full flex items-center justify-center text-primary-600 dark:text-primary-400 font-semibold">3</div>
+                <div>
+                    <p class="text-slate-700 dark:text-slate-300">框架生成授权 URL 并重定向到提供商</p>
+                </div>
+            </div>
+            
+            <div class="flex gap-4">
+                <div class="flex-shrink-0 w-8 h-8 bg-primary-100 dark:bg-primary-900/30 rounded-full flex items-center justify-center text-primary-600 dark:text-primary-400 font-semibold">4</div>
+                <div>
+                    <p class="text-slate-700 dark:text-slate-300">用户在提供商网站授权</p>
+                </div>
+            </div>
+            
+            <div class="flex gap-4">
+                <div class="flex-shrink-0 w-8 h-8 bg-primary-100 dark:bg-primary-900/30 rounded-full flex items-center justify-center text-primary-600 dark:text-primary-400 font-semibold">5</div>
+                <div>
+                    <p class="text-slate-700 dark:text-slate-300">提供商回调 <code class="px-2 py-1 bg-slate-100 dark:bg-slate-700 rounded text-sm">/api/oauth/{provider}/callback</code></p>
+                </div>
+            </div>
+            
+            <div class="flex gap-4">
+                <div class="flex-shrink-0 w-8 h-8 bg-primary-100 dark:bg-primary-900/30 rounded-full flex items-center justify-center text-primary-600 dark:text-primary-400 font-semibold">6</div>
+                <div>
+                    <p class="text-slate-700 dark:text-slate-300">框架获取用户信息并创建/登录用户</p>
+                </div>
+            </div>
+            
+            <div class="flex gap-4">
+                <div class="flex-shrink-0 w-8 h-8 bg-primary-100 dark:bg-primary-900/30 rounded-full flex items-center justify-center text-primary-600 dark:text-primary-400 font-semibold">7</div>
+                <div>
+                    <p class="text-slate-700 dark:text-slate-300">重定向到指定页面</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-8 pt-6 border-t border-slate-200 dark:border-slate-700">
+            <h4 class="font-semibold text-slate-900 dark:text-white mb-3">API 端点</h4>
+            <pre class="bg-slate-900 dark:bg-slate-950 rounded-lg p-4 overflow-x-auto"><code class="text-sm text-slate-300">GET /api/oauth/providers
 GET /api/oauth/{provider}/login
 GET /api/oauth/{provider}/callback</code></pre>
+        </div>
         
-        <h4 style="margin-top: 20px;">JavaScript 示例</h4>
-        <pre><code>function loginWithGitHub() {
+        <div class="mt-6">
+            <h4 class="font-semibold text-slate-900 dark:text-white mb-3">JavaScript 示例</h4>
+            <pre class="bg-slate-900 dark:bg-slate-950 rounded-lg p-4 overflow-x-auto"><code class="text-sm text-slate-300">function loginWithGitHub() {
   window.location.href = 
     '/api/oauth/github/login?redirect_to=/dashboard';
 }</code></pre>
+        </div>
     </div>
 </div>
 {% endblock %}
@@ -78,13 +137,36 @@ async function loadProviders() {
     
     if (result.success) {
         const providers = result.data.providers;
-        div.innerHTML = `
-            <div class="alert alert-info">
-                <strong>当前可用的 OAuth 提供商：</strong><br>
-                ${providers.join(', ') || '无'}
-            </div>
-            ${providers.length === 0 ? '<p>请在 .env 文件中配置 OAuth 提供商的 Client ID 和 Secret。</p>' : ''}
-        `;
+        
+        if (providers.length > 0) {
+            div.innerHTML = `
+                <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+                    <div class="flex items-start gap-3">
+                        <svg class="w-5 h-5 text-blue-600 dark:text-blue-400 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <div>
+                            <p class="font-semibold text-blue-800 dark:text-blue-200">当前可用的 OAuth 提供商：</p>
+                            <p class="text-sm text-blue-700 dark:text-blue-300 mt-1">${providers.join(', ')}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        } else {
+            div.innerHTML = `
+                <div class="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
+                    <div class="flex items-start gap-3">
+                        <svg class="w-5 h-5 text-yellow-600 dark:text-yellow-400 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                        </svg>
+                        <div>
+                            <p class="font-semibold text-yellow-800 dark:text-yellow-200">未配置 OAuth 提供商</p>
+                            <p class="text-sm text-yellow-700 dark:text-yellow-300 mt-1">请在 .env 文件中配置 OAuth 提供商的 Client ID 和 Secret。</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
     }
 }
 

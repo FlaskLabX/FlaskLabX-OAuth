@@ -3,54 +3,84 @@
 {% block title %}注册演示{% endblock %}
 
 {% block content %}
-<div class="card">
-    <h2>📝 用户注册演示</h2>
-    <p>演示如何使用 <code>POST /api/auth/register</code> API 注册新用户。</p>
+<div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-8 mb-6">
+    <div class="flex items-center gap-3 mb-3">
+        <svg class="w-7 h-7 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
+        </svg>
+        <h2 class="text-3xl font-bold text-slate-900 dark:text-white">用户注册演示</h2>
+    </div>
+    <p class="text-slate-600 dark:text-slate-400">演示如何使用 <code class="px-2 py-1 bg-slate-100 dark:bg-slate-700 rounded text-sm">POST /api/auth/register</code> API 注册新用户。</p>
 </div>
 
-<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
-    <div class="card">
-        <h3>注册表单</h3>
-        <form id="registerForm">
-            <div class="form-group">
-                <label for="email">邮箱 *</label>
-                <input type="email" id="email" name="email" required placeholder="user@example.com">
+<div class="grid lg:grid-cols-2 gap-6">
+    <!-- Register Form -->
+    <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-8">
+        <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-6">注册表单</h3>
+        
+        <form id="registerForm" class="space-y-5">
+            <div>
+                <label for="email" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                    邮箱 <span class="text-red-500">*</span>
+                </label>
+                <input type="email" id="email" name="email" required placeholder="user@example.com"
+                    class="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent text-slate-900 dark:text-white placeholder-slate-400 transition-all">
             </div>
             
-            <div class="form-group">
-                <label for="password">密码 *</label>
-                <input type="password" id="password" name="password" required placeholder="至少 6 位">
+            <div>
+                <label for="password" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                    密码 <span class="text-red-500">*</span>
+                </label>
+                <input type="password" id="password" name="password" required placeholder="至少 6 位"
+                    class="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent text-slate-900 dark:text-white placeholder-slate-400 transition-all">
             </div>
             
-            <div class="form-group">
-                <label for="username">用户名（可选）</label>
-                <input type="text" id="username" name="username" placeholder="username">
+            <div>
+                <label for="username" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                    用户名（可选）
+                </label>
+                <input type="text" id="username" name="username" placeholder="username"
+                    class="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent text-slate-900 dark:text-white placeholder-slate-400 transition-all">
             </div>
             
-            <button type="submit" class="btn">注册</button>
+            <button type="submit" class="w-full px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
+                </svg>
+                注册
+            </button>
         </form>
         
-        <div class="loading">
-            <div class="spinner"></div>
-            <p>注册中...</p>
+        <div class="loading hidden flex-col items-center justify-center py-8">
+            <div class="w-12 h-12 border-4 border-primary-200 dark:border-primary-900 border-t-primary-600 dark:border-t-primary-400 rounded-full animate-spin"></div>
+            <p class="mt-4 text-slate-600 dark:text-slate-400">注册中...</p>
         </div>
         
-        <div id="result" style="margin-top: 20px;"></div>
+        <div id="result" class="mt-6"></div>
     </div>
     
-    <div class="card">
-        <h3>API 调用示例</h3>
-        <p><strong>端点:</strong> <code>POST /api/auth/register</code></p>
+    <!-- API Documentation -->
+    <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-8">
+        <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-6">API 调用示例</h3>
         
-        <p style="margin-top: 15px;"><strong>请求体:</strong></p>
-        <pre><code>{
+        <div class="space-y-6">
+            <div>
+                <p class="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">端点:</p>
+                <code class="block px-4 py-2 bg-slate-100 dark:bg-slate-900 rounded-lg text-sm text-slate-800 dark:text-slate-200">POST /api/auth/register</code>
+            </div>
+            
+            <div>
+                <p class="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">请求体:</p>
+                <pre class="bg-slate-900 dark:bg-slate-950 rounded-lg p-4 overflow-x-auto"><code class="text-sm text-slate-300">{
   "email": "user@example.com",
   "password": "password123",
   "username": "username"
 }</code></pre>
-        
-        <p style="margin-top: 15px;"><strong>成功响应:</strong></p>
-        <pre><code>{
+            </div>
+            
+            <div>
+                <p class="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">成功响应:</p>
+                <pre class="bg-slate-900 dark:bg-slate-950 rounded-lg p-4 overflow-x-auto"><code class="text-sm text-slate-300">{
   "success": true,
   "data": {
     "user": {
@@ -64,9 +94,11 @@
   "message": "注册成功",
   "code": 201
 }</code></pre>
-        
-        <p style="margin-top: 15px;"><strong>JavaScript 代码:</strong></p>
-        <pre><code>const response = await fetch('/api/auth/register', {
+            </div>
+            
+            <div>
+                <p class="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">JavaScript 代码:</p>
+                <pre class="bg-slate-900 dark:bg-slate-950 rounded-lg p-4 overflow-x-auto"><code class="text-sm text-slate-300">const response = await fetch('/api/auth/register', {
   method: 'POST',
   headers: {
     'Content-Type': 'application/json'
@@ -81,6 +113,8 @@
 
 const data = await response.json();
 console.log(data);</code></pre>
+            </div>
+        </div>
     </div>
 </div>
 {% endblock %}
@@ -95,6 +129,7 @@ document.getElementById('registerForm').addEventListener('submit', async (e) => 
     const username = document.getElementById('username').value;
     
     toggleLoading(true);
+    document.getElementById('registerForm').style.display = 'none';
     
     const result = await apiCall('/api/auth/register', 'POST', {
         email: email,
@@ -108,20 +143,41 @@ document.getElementById('registerForm').addEventListener('submit', async (e) => 
     
     if (result.success) {
         resultDiv.innerHTML = `
-            <div class="alert alert-success">
-                <strong>注册成功！</strong><br>
-                用户 ID: ${result.data.user.id}<br>
-                邮箱: ${result.data.user.email}<br>
-                用户名: ${result.data.user.username || '未设置'}
+            <div class="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4">
+                <div class="flex items-start gap-3">
+                    <svg class="w-5 h-5 text-green-600 dark:text-green-400 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <div class="flex-1">
+                        <p class="font-semibold text-green-800 dark:text-green-200">注册成功！</p>
+                        <div class="text-sm text-green-700 dark:text-green-300 mt-2 space-y-1">
+                            <p>用户 ID: ${result.data.user.id}</p>
+                            <p>邮箱: ${result.data.user.email}</p>
+                            <p>用户名: ${result.data.user.username || '未设置'}</p>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <p>你已自动登录，可以前往 <a href="${'{{ url_for("web.demo_dashboard") }}'}">用户面板</a> 查看信息。</p>
+            <p class="mt-4 text-slate-600 dark:text-slate-400">
+                你已自动登录，可以前往 
+                <a href="${'{{ url_for("web.demo_dashboard") }}'}" class="text-primary-600 dark:text-primary-400 hover:underline">用户面板</a> 
+                查看信息。
+            </p>
         `;
         document.getElementById('registerForm').reset();
     } else {
+        document.getElementById('registerForm').style.display = 'block';
         resultDiv.innerHTML = `
-            <div class="alert alert-error">
-                <strong>注册失败</strong><br>
-                ${result.message}
+            <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+                <div class="flex items-start gap-3">
+                    <svg class="w-5 h-5 text-red-600 dark:text-red-400 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <div>
+                        <p class="font-semibold text-red-800 dark:text-red-200">注册失败</p>
+                        <p class="text-sm text-red-700 dark:text-red-300 mt-1">${result.message}</p>
+                    </div>
+                </div>
             </div>
         `;
     }
